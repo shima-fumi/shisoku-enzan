@@ -250,6 +250,79 @@ body.wrong .ans{color:var(--bad)}
 .snd.off{background:#d9d4e6}
 .snd:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 main{padding-top:64px}
+.res-l,.res-r{display:contents}
+/* ===== パソコン：ぜんぶの がめんを スクロールなしの 一画面に（たかさに あわせて ちぢむ） ===== */
+@media(min-width:801px){
+  main{padding:58px 20px 12px}
+  .card{padding:clamp(10px,2vh,28px) clamp(18px,2.4vw,30px);border-width:4px;border-radius:26px;box-shadow:7px 7px 0 var(--line)}
+  /* ホーム */
+  .logo{font-size:clamp(34px,6.2vh,64px)}
+  .sublogo{font-size:clamp(15px,2.8vh,24px);margin:0;position:absolute;right:clamp(18px,2.4vw,30px);top:clamp(14px,3vh,34px)}
+  .hero{margin-top:clamp(4px,1.2vh,14px);column-gap:clamp(16px,2.4vw,30px)}
+  .lead{font-size:clamp(14px,2.1vh,19px);line-height:1.4}
+  label,.lbl{margin-bottom:2px;font-size:clamp(14px,2vh,17px);line-height:1.4}
+  .who button{min-height:clamp(38px,5.6vh,52px);font-size:clamp(16px,2.5vh,22px);padding:2px 16px;border-width:3px}
+  .who.modes button{font-size:clamp(16px,2.5vh,19px)}.who.modes button b{font-size:clamp(18px,2.9vh,22px)}
+  .who{gap:8px}.modes{margin-bottom:4px}
+  .who-tools{margin-top:0;gap:14px}.row.who-tools{margin-top:0}
+  .mini-btn{min-height:clamp(30px,4.4vh,40px);font-size:clamp(14px,1.9vh,16px)}
+  .mine{margin-top:2px;gap:6px}.mine span{padding:0 10px;font-size:clamp(13px,1.9vh,16px)}
+  .err{margin-top:0;min-height:1.2em;font-size:clamp(13px,1.9vh,16px)}
+  .btn{min-height:clamp(42px,6.6vh,62px);font-size:clamp(19px,3.1vh,26px);padding:4px 28px;border-width:3px}
+  .btn.sub{font-size:clamp(15px,2.4vh,20px);min-height:clamp(36px,5.2vh,50px)}
+  .row{margin-top:clamp(6px,1.4vh,16px)}
+  #f-start>.row:not(.who-tools){margin-top:0}
+  .rules{margin-top:clamp(4px,1.2vh,14px);font-size:clamp(12px,1.9vh,15px);line-height:1.4}
+  .kbd-hint{margin-top:2px}
+  .hero .buddy{max-width:260px}.hero .buddy .cat{width:clamp(92px,20vh,240px);justify-self:center}
+  .start>.card:first-child{position:relative}
+  .hero .bubble{font-size:clamp(13px,2.1vh,17px);min-height:0;padding:6px 12px;margin-bottom:8px}
+  .tagname{font-size:clamp(13px,2vh,17px);line-height:1.4;padding:0 14px}
+  .confirm{margin-top:4px;padding:8px 10px}
+  #add-box:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center}
+  #add-box label{grid-column:1/-1;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #add-box:not([hidden])~#mine{display:none}#add-box>.row{display:contents}
+  #add-box .name{font-size:clamp(18px,2.8vh,26px);min-height:clamp(38px,5.4vh,54px);padding:4px 12px}
+  #add-box .row .btn{margin:0}
+  #del-box .row{margin-top:4px!important}
+  .start{gap:clamp(14px,2.4vw,26px)}
+  h2{font-size:clamp(18px,3vh,24px);margin-bottom:clamp(4px,1vh,12px)}
+  ol.rank{gap:clamp(4px,.9vh,8px)}
+  ol.rank li{padding:clamp(2px,.6vh,7px) 12px;font-size:clamp(14px,2vh,17px)}
+  .clear{margin-top:4px;min-height:32px;padding:4px 0}
+  /* あそぶ */
+  .pill{font-size:clamp(16px,2.8vh,26px);padding:2px 16px;border-width:3px}
+  .road{margin-top:4px}
+  .playgrid{grid-template-columns:minmax(0,1fr) minmax(0,clamp(130px,26vh,230px));margin-top:clamp(6px,1.6vh,18px);gap:clamp(10px,2vw,18px)}
+  .stage{padding:clamp(8px,2.4vh,40px) 10px}
+  .yomi{font-size:clamp(22px,4.6vh,48px)}
+  .q{font-size:clamp(58px,min(17vh,10.5vw),170px);gap:0 .2em}
+  .stage .hint{margin-top:2px;font-size:clamp(12px,1.9vh,15px)}
+  #s-play .bubble{font-size:clamp(14px,2.2vh,19px);min-height:0;padding:6px 12px;margin-bottom:8px}
+  .shima{border-width:4px;border-radius:24px;box-shadow:5px 5px 0 var(--line)}
+  /* けっか */
+  #s-result:not([hidden]){display:grid}
+  #s-result{width:min(1280px,100%);grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,44px);align-items:center}
+  .res-l,.res-r{display:block}
+  .banner{font-size:clamp(24px,5vh,44px);padding:2px 24px;border-width:4px;box-shadow:5px 5px 0 var(--yel)}
+  .res-name{font-size:clamp(15px,2.6vh,22px);margin-top:clamp(6px,1.6vh,16px)}
+  .time{font-size:clamp(54px,min(16vh,9vw),140px);-webkit-text-stroke:3px var(--line)}
+  .stamp{white-space:nowrap;font-size:clamp(26px,min(6.4vh,3.7vw),48px);margin-top:clamp(4px,1.2vh,14px);border-width:5px;padding:2px 22px;border-radius:20px}
+  .tags{gap:8px;margin-top:clamp(8px,1.8vh,16px)}
+  .tag{font-size:clamp(14px,2.1vh,18px);padding:2px 14px;border-width:3px}
+  .res-r .res-grid{margin-top:0}
+  .res-r>.res-grid:first-child{grid-template-columns:minmax(0,clamp(110px,25vh,200px)) minmax(0,1fr);gap:clamp(12px,1.6vw,20px);align-items:center}
+  .res-grid .bubble{font-size:clamp(13px,2vh,17px);min-height:0;padding:6px 10px;margin-bottom:clamp(14px,3.2vh,26px)}
+  .card.nigate{margin-top:clamp(8px,1.6vh,16px);padding-top:clamp(8px,1.6vh,18px);padding-bottom:clamp(8px,1.6vh,18px)}
+  .nigate h2{margin-bottom:clamp(2px,.8vh,8px)}
+  .ng-list{gap:clamp(5px,1vh,10px)}
+  .ng-list li{font-size:clamp(16px,2.8vh,26px);padding:0 12px;border-width:3px;border-radius:12px}
+  .ng-list li:nth-child(n+9){display:none}
+  .ng-list[data-more]:not([data-more=""])::after{content:"…ほか " attr(data-more) "こ";align-self:center;font-weight:800;color:var(--soft)}
+  .ng-none{font-size:clamp(14px,2.2vh,17px)}
+  .res-r>.row.res-grid{margin-top:clamp(8px,1.8vh,18px)!important;gap:12px}
+  .skip{bottom:8px;right:12px;font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.mini.step{animation:none}.bowl{transition:none}}
 </style>
 </head>
@@ -340,6 +413,7 @@ main{padding-top:64px}
 
   <section id="s-result" class="result" hidden>
     <div class="rays"></div>
+    <div class="res-l">
     <div class="banner">けっか はっぴょう</div>
     <p class="res-name" id="r-name"></p>
     <div class="time" id="r-time">0:00.0</div>
@@ -351,6 +425,8 @@ main{padding-top:64px}
       <span class="tag cmp" id="r-cmp1" hidden></span>
       <span class="tag cmp" id="r-cmp2" hidden></span>
     </div>
+    </div>
+    <div class="res-r">
     <div class="res-grid">
       <div class="buddy"><div class="bubble" id="r-say"></div><div class="cat" id="cat-result"></div></div>
       <div class="card">
@@ -362,6 +438,7 @@ main{padding-top:64px}
     <div class="row res-grid" style="display:flex;margin-top:18px">
       <button class="btn" id="again" type="button">もういちど</button>
       <button class="btn sub" id="back" type="button">なまえを かえる</button>
+    </div>
     </div>
     <p class="skip" id="skip">クリックか Enter で とばす</p>
   </section>
@@ -448,10 +525,16 @@ main{padding-top:64px}
     setJ(HIST_KEY, h);
   }
 
+  const wide = matchMedia('(min-width:801px)');   // パソコンは 一画面におさめるため 上位5件だけ
   function drawRank(el, meAt, m = mode) {
-    const r = sortR(load(m)).slice(0, 10);
-    el.innerHTML = r.length ? r.map((e,i) =>
-      `<li class="${e.at===meAt?'me':''}"><span class="p">${i+1}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
+    const all = sortR(load(m)).slice(0, 10);
+    let r = all.map((e, i) => [e, i + 1]);
+    if (wide.matches && r.length > 5) {
+      const mi = r.findIndex(([e]) => e.at === meAt);
+      r = mi >= 5 ? [...r.slice(0, 4), r[mi]] : r.slice(0, 5);
+    }
+    el.innerHTML = r.length ? r.map(([e, i]) =>
+      `<li class="${e.at===meAt?'me':''}"><span class="p">${i}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
     ).join('') : '<li class="empty">まだ だれも いないにゃ。いちばんのりを めざすにゃ！</li>';
   }
 
@@ -731,6 +814,7 @@ main{padding-top:64px}
     $('r-combo').textContent = `さいだい れんぞく ${st.maxCombo}`;
     const ng = [...st.wrongs].sort((x, y) => y[1].n - x[1].n);
     $('ng-none').hidden = ng.length > 0;
+    $('ng-list').dataset.more = ng.length > 8 ? ng.length - 8 : '';
     $('ng-list').replaceChildren(...ng.map(([k, { n, ans }]) => {
       const li = document.createElement('li');
       li.textContent = `${k}=${ans}`;
