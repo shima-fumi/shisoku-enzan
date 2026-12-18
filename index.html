@@ -122,8 +122,8 @@ ol.rank li.empty{display:block;background:none;border:0;color:var(--soft)}
 .road.eat .mini .e{display:block}
 .road.eat .mini{left:calc(100% - 118px);bottom:2px}
 .bowl{transition:opacity .3s}.road.eat .bowl{opacity:0}
-.mini.step{animation:step .3s ease-out}
-@keyframes step{40%{transform:translateY(-10px)}}
+.mini.step{animation:step .35s ease-out}
+@keyframes step{40%{transform:translateY(-24px) rotate(-4deg)}}
 .bowl{position:absolute;right:0;bottom:0;width:72px;z-index:1}
 .bowl .food{position:absolute;inset:0;transform-origin:50% 48%}
 .yum{position:absolute;right:20px;top:-18px;font-family:var(--pop);color:var(--pink);font-size:18px;-webkit-text-stroke:3px #fff;paint-order:stroke fill;opacity:0;pointer-events:none}
@@ -400,7 +400,7 @@ main{padding-top:64px}
   .res-r>.row.res-grid{margin-top:clamp(6px,1.4vh,14px)!important;gap:8px}
   .skip{bottom:4px;right:8px;font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays::before{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.mini.step{animation:none}.bowl{transition:none}}
+@media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays::before{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.bowl{transition:none}}
 </style>
 </head>
 <body>
