@@ -725,7 +725,7 @@ main{padding-top:64px}
       reveal.raf = requestAnimationFrame(step);
     });
     at(6000, () => { sec.classList.add('s3'); sfx.cut(); sfx.fanfare(place === 1); confetti(place === 1 ? 260 : 160); });
-    at(8000, () => endReveal(false));
+    at(10000, () => endReveal(false));
   }
   function endReveal(quiet) {
     if (!reveal) return;
