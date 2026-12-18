@@ -22,7 +22,7 @@ background:radial-gradient(circle,var(--dot) 17%,transparent 18%) 0 0/46px 46px,
 body.wrong{--sky:var(--bad);--dot:rgba(255,255,255,.25);color:#fff}
 body.night{--sky:#160b38;--dot:rgba(255,255,255,.06);color:#fff}
 button,input{font:inherit;color:inherit}
-main{min-height:100%;display:grid;place-items:center;padding:16px}
+main{min-height:100%;display:grid;place-items:center;padding:16px;overflow-x:clip}
 section{width:min(1060px,100%)}
 section[hidden]{display:none}
 h1,h2,.btn,.pill,.q,.time,.stamp,.banner,.count,.bubble,.yomi{font-family:var(--pop);font-weight:400}
@@ -204,7 +204,8 @@ body.wrong .ans{color:var(--bad)}
 .count[hidden]{display:none}
 /* result */
 .result{position:relative;text-align:center;color:#fff}
-.rays{position:fixed;inset:-50vmax;z-index:-1;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.16) 0 10deg,transparent 10deg 20deg);animation:spin 18s linear infinite;opacity:0;transition:opacity .6s}
+.rays{position:fixed;inset:0;overflow:hidden;z-index:-1;opacity:0;transition:opacity .6s;pointer-events:none}
+.rays::before{content:"";position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.16) 0 10deg,transparent 10deg 20deg);animation:spin 18s linear infinite}
 .result.s1 .rays{opacity:1}
 @keyframes spin{to{transform:rotate(1turn)}}
 .banner{display:inline-block;font-size:clamp(30px,5vw,48px);background:var(--pink);color:#fff;border:5px solid var(--line);padding:6px 30px;transform:skew(-10deg) scale(0);box-shadow:7px 7px 0 var(--yel)}
@@ -323,13 +324,90 @@ main{padding-top:64px}
   .res-r>.row.res-grid{margin-top:clamp(8px,1.8vh,18px)!important;gap:12px}
   .skip{bottom:8px;right:12px;font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.mini.step{animation:none}.bowl{transition:none}}
+.rank-open{display:none}
+/* ===== スマホ：ぜんぶの がめんを スクロールなしの 一画面に ===== */
+@media(max-width:720px){
+  main{padding:52px 10px 8px}
+  .card{padding:clamp(8px,1.6vh,16px) 12px;border-width:4px;border-radius:22px;box-shadow:5px 5px 0 var(--line)}
+  .rank-open{display:block;left:12px;right:auto;z-index:8}
+  .start>.card:nth-child(2){display:none}
+  #s-start.rank-on .start>.card:nth-child(2){display:block;position:fixed;z-index:7;left:12px;right:12px;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+  #s-start.rank-on::before{content:"";position:fixed;inset:0;z-index:6;background:rgba(10,5,30,.55)}
+  .start{gap:0}
+  .sublogo,.rules{display:none}
+  .logo{font-size:clamp(26px,min(9.2vw,5.6vh),44px)}
+  .lead{font-size:clamp(12px,1.9vh,15px);line-height:1.35}
+  .hero{grid-template-columns:minmax(0,1fr) clamp(86px,24vw,110px);grid-template-rows:repeat(10,auto) 1fr;column-gap:8px;align-items:start;margin:4px 0 0}
+  .hero>div:first-child,#f-start{display:contents}
+  .lead{grid-area:1/1/2/-1}
+  #mode-lbl{grid-area:2/1/3/-1}
+  #modes{grid-area:3/1/4/-1}
+  #who-lbl{grid-area:4/1}#who{grid-area:5/1}.who-tools{grid-area:6/1}
+  #add-box{grid-area:7/1}#del-box{grid-area:8/1}#mine{grid-area:9/1}#name-err{grid-area:10/1}
+  #f-start>.row:not(.who-tools){grid-area:11/1;align-self:start;margin-top:0}
+  .hero .buddy{grid-area:4/2/12/3;max-width:none;align-self:start}
+  label,.lbl{margin-bottom:2px;font-size:clamp(12px,1.9vh,15px);line-height:1.4}
+  .who.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:4px}
+  .who.modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:clamp(11px,3.1vw,13px);min-height:clamp(40px,6.4vh,48px);padding:2px 0;border-width:3px;box-shadow:2px 2px 0 var(--line)}
+  .who.modes button b{font-size:clamp(15px,4.6vw,18px);margin:0}
+  .who{gap:6px}
+  .who button{min-height:clamp(34px,5.4vh,42px);font-size:clamp(15px,2.4vh,18px);padding:2px 12px;border-width:3px}
+  .who-tools{gap:10px;margin-top:0}.row.who-tools{margin-top:0}
+  .mini-btn{min-height:clamp(28px,4.4vh,36px);font-size:clamp(12px,1.9vh,14px)}
+  .mine{margin-top:2px;gap:4px}.mine span{padding:0 8px;font-size:clamp(11px,1.7vh,13px);border-width:2px}
+  .err{margin-top:0;min-height:1em;font-size:12px}
+  .btn{min-height:clamp(40px,6.6vh,52px);font-size:clamp(18px,3vh,24px);padding:2px 24px;border-width:3px;box-shadow:4px 4px 0 var(--line)}
+  .btn.sub{font-size:clamp(14px,2.2vh,17px);min-height:clamp(32px,5vh,44px);padding:2px 14px}
+  .confirm{margin-top:4px;padding:6px 8px}
+  #add-box:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;align-items:center}
+  #add-box label{grid-column:1/-1;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #add-box>.row{display:contents}#add-box .row .btn{margin:0}
+  #add-box:not([hidden])~#mine{display:none}
+  #add-box .name{font-size:18px;min-height:40px;padding:2px 10px;border-width:3px}
+  .hero .buddy .cat{width:100%}
+  .hero .bubble{font-size:clamp(10.5px,1.8vh,13px);min-height:0;padding:4px 6px;margin-bottom:10px;border-width:3px;border-radius:14px;box-shadow:3px 3px 0 var(--line)}
+  .tagname{font-size:12px;line-height:1.4;padding:0 10px;border-width:2px}
+  .shima{border-width:3px;border-radius:16px;box-shadow:3px 3px 0 var(--line)}
+  /* あそぶ */
+  .bar{gap:4px;flex-wrap:nowrap}.pill{font-size:clamp(11.5px,3.5vw,15px);padding:1px 8px;white-space:nowrap}
+  .keypad{gap:6px;margin-top:clamp(4px,1vh,10px)}
+  .keypad button{min-height:clamp(36px,7vh,58px);font-size:clamp(20px,3.8vh,30px);border-width:3px}
+  .keypad .del,.keypad .go{font-size:clamp(14px,2.4vh,20px)}
+  /* けっか */
+  .banner{font-size:clamp(20px,3.6vh,32px);padding:0 18px;border-width:3px;box-shadow:4px 4px 0 var(--yel)}
+  .res-name{font-size:clamp(12px,2vh,16px);margin-top:clamp(4px,1vh,10px)}
+  .time{font-size:clamp(46px,min(16vw,9.5vh),84px);-webkit-text-stroke:3px var(--line)}
+  .stamp{white-space:nowrap;font-size:clamp(22px,min(8vw,4.4vh),36px);margin-top:clamp(2px,.8vh,8px);border-width:4px;padding:0 16px;border-radius:16px}
+  .tags{gap:5px;margin-top:clamp(6px,1.2vh,12px)}
+  .tag{font-size:clamp(11px,1.8vh,14px);padding:0 10px;border-width:2px}
+  .res-grid{margin-top:clamp(6px,1.4vh,14px);transform:translateY(8px)}
+  .result.s4 .res-grid{transform:none}
+  .res-r>.res-grid:first-child{grid-template-columns:clamp(76px,25vw,108px) minmax(0,1fr);gap:10px;align-items:center}
+  .res-grid .buddy{max-width:none;justify-self:stretch}
+  .res-grid .bubble{font-size:clamp(10.5px,1.7vh,13px);min-height:0;padding:3px 6px;margin-bottom:12px;border-width:3px}
+  .res-grid .card{padding:6px 10px}
+  h2{font-size:clamp(15px,2.4vh,20px);margin-bottom:clamp(2px,.6vh,8px)}
+  ol.rank{gap:3px}
+  ol.rank li{padding:1px 8px;gap:6px;font-size:clamp(12px,1.9vh,15px);border-width:2px;border-radius:12px}
+  ol.rank .p{width:1.9em;height:1.9em;font-size:11px;border-width:2px}
+  ol.rank .m{font-size:11px}
+  .card.nigate{padding:6px 10px}
+  .ng-list{gap:4px}
+  .ng-list li{font-size:clamp(14px,2.4vh,20px);padding:0 8px;border-width:2px;border-radius:10px;box-shadow:2px 2px 0 var(--line)}
+  .ng-list li:nth-child(n+7){display:none}
+  .ng-list[data-more]:not([data-more=""])::after{content:"…ほか " attr(data-more) "こ";align-self:center;font-weight:800;color:var(--soft);font-size:12px}
+  .ng-none{font-size:clamp(12px,1.9vh,15px)}
+  .res-r>.row.res-grid{margin-top:clamp(6px,1.4vh,14px)!important;gap:8px}
+  .skip{bottom:4px;right:8px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays::before{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.mini.step{animation:none}.bowl{transition:none}}
 </style>
 </head>
 <body>
 <button class="snd" id="snd" type="button" aria-pressed="true">おと ON</button>
 <main>
   <section id="s-start">
+    <button class="snd rank-open" id="rank-open" type="button" aria-expanded="false" aria-controls="rank-card">ランキング</button>
     <div class="start">
       <div class="card">
         <h1 class="logo" aria-label="しそくえんざんっ！"><span class="lw" aria-hidden="true"><span style="--i:0">し</span><span style="--i:1">そ</span><span style="--i:2">く</span><span style="--i:3">え</span><span style="--i:4">ん</span><span style="--i:5">ざ</span><span style="--i:6">ん</span><span style="--i:7" class="tiny">っ</span><span style="--i:8">！</span></span></h1>
@@ -365,7 +443,7 @@ main{padding-top:64px}
         <p class="rules" id="rules"></p>
         <p class="rules kbd-hint">キーボードなら 1〜5で しゅもく、← →でも えらべるよ。Enterで スタート！</p>
       </div>
-      <div class="card">
+      <div class="card" id="rank-card">
         <h2 id="rank-h">ランキング</h2>
         <ol class="rank" id="rank-start"></ol>
         <button class="clear" id="clear-btn" type="button">ランキングをけす</button>
@@ -525,13 +603,15 @@ main{padding-top:64px}
     setJ(HIST_KEY, h);
   }
 
-  const wide = matchMedia('(min-width:801px)');   // パソコンは 一画面におさめるため 上位5件だけ
+  const wide = matchMedia('(min-width:801px),(max-width:720px)');   // パソコン・スマホは 一画面におさめるため 上位5件だけ
+  const phoneMq = matchMedia('(max-width:720px)');
   function drawRank(el, meAt, m = mode) {
     const all = sortR(load(m)).slice(0, 10);
     let r = all.map((e, i) => [e, i + 1]);
-    if (wide.matches && r.length > 5) {
+    const lim = el.id === 'rank-result' && phoneMq.matches ? 3 : 5;   // スマホの けっか がめんは 上位3件
+    if (wide.matches && r.length > lim) {
       const mi = r.findIndex(([e]) => e.at === meAt);
-      r = mi >= 5 ? [...r.slice(0, 4), r[mi]] : r.slice(0, 5);
+      r = mi >= lim ? [...r.slice(0, lim - 1), r[mi]] : r.slice(0, lim);
     }
     el.innerHTML = r.length ? r.map(([e, i]) =>
       `<li class="${e.at===meAt?'me':''}"><span class="p">${i}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
@@ -1125,6 +1205,11 @@ main{padding-top:64px}
   $('back').addEventListener('click', e => { e.stopPropagation(); toStart(); });
   $('clear-btn').addEventListener('click', () => { $('clear-box').hidden = false; });
   $('clear-no').addEventListener('click', () => { $('clear-box').hidden = true; });
+  // スマホ：ランキングは ボタンで ひらく
+  const setRank = on => { $('s-start').classList.toggle('rank-on', on); const b = $('rank-open'); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'とじる' : 'ランキング'; };
+  $('rank-open').addEventListener('click', () => { setRank(!$('s-start').classList.contains('rank-on')); drawRank($('rank-start')); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('s-start').classList.contains('rank-on')) { e.preventDefault(); setRank(false); } });
+  $('f-start').addEventListener('submit', () => setRank(false));
   $('clear-yes').addEventListener('click', () => { save([]); setJ(mk(HIST_KEY, mode), {}); $('clear-box').hidden = true; drawRank($('rank-start')); drawMine(); });
 
   // 起動
