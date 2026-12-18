@@ -538,6 +538,39 @@ main{padding-top:64px}
     ).join('') : '<li class="empty">まだ だれも いないにゃ。いちばんのりを めざすにゃ！</li>';
   }
 
+  // ---------- にがて ためる：ひとごと・しゅもくごとに、まちがえた もんだいを おぼえる ----------
+  // { なまえ: { '7×8': { q:[7,8,'×'], n:まちがえた かいすう, at:さいごに まちがえた じかん, ok:いっぱつ せいかいの れんぞく } } }
+  const WEAK_KEY = 'kuku100-weak', WEAK_MAX = 30, WEAK_SLOTS = 6, WEAK_GRAD = 2;
+  const weakAll = (m = mode) => { const w = getJ(mk(WEAK_KEY, m), {}); return w && typeof w === 'object' && !Array.isArray(w) ? w : {}; };
+  const weakOf = (name, m = mode) => { const w = weakAll(m)[name]; return w && typeof w === 'object' ? w : {}; };
+  const weakSave = (name, rec, m = mode) => {
+    const all = weakAll(m);
+    const ks = Object.keys(rec).sort((a, b) => rec[b].at - rec[a].at).slice(0, WEAK_MAX);   // ふるいものから すてる
+    if (ks.length) all[name] = Object.fromEntries(ks.map(k => [k, rec[k]])); else delete all[name];
+    setJ(mk(WEAK_KEY, m), all);
+  };
+  // まちがえた：きろくに いれる（いれなおし）
+  function weakMiss(name, m, q) {
+    const rec = weakOf(name, m), k = qText(q), e = rec[k] || { q: [q[0], q[1], q[2]], n: 0, at: 0, ok: 0 };
+    e.n = Math.min(e.n + 1, 9); e.at = Date.now(); e.ok = 0; rec[k] = e; weakSave(name, rec, m);
+  }
+  // いっぱつ せいかい：にがてに いるなら れんぞくを ふやし、WEAK_GRAD かいで そつぎょう
+  function weakHit(name, m, q) {
+    const rec = weakOf(name, m), k = qText(q), e = rec[k];
+    if (!e) return false;
+    e.ok = (e.ok || 0) + 1;
+    const grad = e.ok >= WEAK_GRAD; if (grad) delete rec[k];
+    weakSave(name, rec, m); return grad;
+  }
+  // 出題に まぜる にがて：さいきんの ものを ゆうせん、さいだい WEAK_SLOTS こま（1もん さいだい 2かい）
+  function weakPicks(name, m) {
+    const list = Object.values(weakOf(name, m)).filter(e => Array.isArray(e.q) && e.q.length === 3).sort((a, b) => b.at - a.at);
+    const out = [];
+    for (const e of list) if (out.length < WEAK_SLOTS) out.push(e);
+    for (const e of list) if (out.length < WEAK_SLOTS && e.n >= 2) out.push(e);
+    return out.map(e => [e.q[0], e.q[1], e.q[2]]);
+  }
+
   // 問題づくり: 1〜9の段から99問（同じ問題がつづけて出ないように）＋さいごに10×10
   // 1〜9の段の81通りを必ず1回ずつ出し、のこり18問をランダムに足して全体をまぜる
   // （同じ答えが続けて出ないように並べ直す。最後は必ず10×10）
@@ -549,17 +582,51 @@ main{padding-top:64px}
     return r;
   }
   const shuf = a => { for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function makeQs(m = mode) {
+  function makeQs(m = mode, name = '') {
     let pool;
     if (m === 'mix') pool = ['+', '−', '×', '÷'].flatMap((op, i) => shuf(combos(op)).slice(0, i === 3 ? 24 : 25));
     else {
       const all = combos(MODES[m].op); pool = [...all];
       while (pool.length < TOTAL-1) pool.push(all[Math.floor(Math.random()*all.length)]);
     }
+    // にがてを まぜる：81とおりは そのままに、のこりの 18もんの うち さいだい 6もんを にがてに する
+    const wp = name ? weakPicks(name, m) : [];
+    const wkeys = new Set(wp.map(qText));
+    if (wp.length) {
+      shuf(pool);
+      for (const q of wp) {
+        // ミックスは おなじ しゅるいの もんだいと いれかえ、ほかは うしろから（81とおりに ふくまれない ぶんだけ）
+        const used = new Set(), seen = new Set();
+        let idx = -1;
+        if (m === 'mix') { for (let i = pool.length-1; i >= 0; i--) if (pool[i][2] === q[2] && !wkeys.has(qText(pool[i]))) { idx = i; break; } }
+        else { for (let i = pool.length-1; i >= 0; i--) { const t = qText(pool[i]); if (seen.has(t) && !wkeys.has(t)) { idx = i; break; } seen.add(t); } }
+        if (idx < 0) continue;
+        pool[idx] = [q[0], q[1], q[2]];
+      }
+      if (m !== 'mix') {   // ぐうぜん ふえた にがても けずる：1もん さいだい「81とおりの 1かい ＋ ついか 2かい」
+        const cnt = {}, allow = {}, all2 = combos(MODES[m].op).filter(q => !wkeys.has(qText(q)));
+        for (const q of wp) allow[qText(q)] = (allow[qText(q)] || 1) + 1;
+        for (let i = pool.length-1; i >= 0; i--) { const t = qText(pool[i]); if (!wkeys.has(t)) continue;
+          cnt[t] = (cnt[t] || 0) + 1;
+          if (cnt[t] > allow[t]) { pool[i] = [...all2[Math.floor(Math.random()*all2.length)]]; } }
+      }
+    }
     // まぜたあと、となりどうしが「同じ こたえ」になっている所を、ほかの場所と入れかえてなおす
     // （同じ問題は 同じ こたえなので、同じ問題の れんぞくも ふせげる）。さいごの 10×10 は うごかさない
     const n = pool.length, lastAns = calc(MODES[m].last);
     shuf(pool);
+    if (wkeys.size) {   // にがては ちらす：にがて どうしは 4つ いじょう はなし、おなじ もんだいは とおく はなす
+      const W = pool.filter(q => wkeys.has(qText(q))), rest = pool.filter(q => !wkeys.has(qText(q)));
+      const groups = {}; W.forEach(q => (groups[qText(q)] ||= []).push(q));
+      const gs = shuf(Object.values(groups)), order = [];
+      for (let r = 0; order.length < W.length; r++) for (const g of gs) if (r < g.length) order.push(g[r]);   // 1しゅうめ→2しゅうめ…の じゅん
+      const seg = n / W.length, out = [];
+      let ri = 0, wi = 0;
+      const pos = order.map((_, k) => Math.floor(k * seg + Math.random() * Math.max(seg - 4, 0)));
+      for (let i = 0; i < n; i++) out.push(wi < order.length && pos[wi] === i ? order[wi++] : rest[ri++]);
+      while (wi < order.length) out.push(order[wi++]);
+      pool = out.filter(Boolean).slice(0, n);
+    }
     const ansAt = k => k === n ? lastAns : calc(pool[k]);
     const bad = k => k >= 1 && k <= n && ansAt(k) === ansAt(k-1);   // k-1 と k が 同じ こたえ
     for (let pass = 0; pass < 50; pass++) {
@@ -567,10 +634,11 @@ main{padding-top:64px}
       for (let i = 1; i <= n; i++) {
         if (!bad(i)) continue;
         clean = false;
-        const mv = i === n ? n-1 : i;      // うごかすのは pool の中だけ
+        const wk = k => wkeys.size > 0 && k >= 0 && k < n && wkeys.has(qText(pool[k]));
+        const mv = i === n ? n-1 : (wk(i) ? i-1 : i);      // うごかすのは pool の中だけ（にがては うごかさない）
         for (let t = 0; t < 300; t++) {
           const j = Math.floor(Math.random()*n);
-          if (j === mv) continue;
+          if (j === mv || wk(j) || wk(mv)) continue;
           [pool[mv], pool[j]] = [pool[j], pool[mv]];
           if (!bad(mv) && !bad(mv+1) && !bad(j) && !bad(j+1)) break;
           [pool[mv], pool[j]] = [pool[j], pool[mv]];
@@ -683,7 +751,7 @@ main{padding-top:64px}
     try { localStorage.setItem(NAME_KEY, name); } catch {}
     endReveal(true);
     document.body.classList.remove('night');
-    st = { name, mode: m, qs: makeQs(m), i: 0, miss: 0, t0: 0, typed: '', combo: 0, maxCombo: 0, wrongs: new Map() };
+    st = { name, mode: m, qs: makeQs(m, name), i: 0, miss: 0, t0: 0, typed: '', combo: 0, maxCombo: 0, wrongs: new Map(), curMiss: false };
     show('s-play'); render(); $('clock').textContent = '0:00.0';
     setCat('cat-play', 'normal', false); say('がんばるにゃ！'); $('last').classList.remove('show'); $('road').classList.remove('eat', 'hurry'); $('cpop').classList.remove('show');
     // 「3」を だして まつ。Enter（スマホは タップ）で 3→2→1→スタート
@@ -735,6 +803,9 @@ main{padding-top:64px}
     if (!st || !st.t0 || !st.typed) return;
     const q = st.qs[st.i], ans = calc(q);
     if (Number(st.typed) === ans) {
+      let grad = false;
+      if (st.i + 1 < TOTAL) { if (!st.curMiss) grad = weakHit(st.name, st.mode, q); }
+      st.curMiss = false;
       if (st.i + 1 < TOTAL) { $('last').textContent = `${qText(q)}=${ans}`; replay($('last'), 'show'); }
       st.i++; st.typed = ''; clearWrong();
       st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo);
@@ -746,9 +817,11 @@ main{padding-top:64px}
       if (big) {
         $('cpop').textContent = `${st.combo} れんぞく！`; replay($('cpop'), 'show');
         say(`${st.combo}れんぞく だにゃ！ すごいにゃ！`); sfx.cheer();
-      } else { const ch = st.i === TOTAL-1 ? `さいごは ${qText(st.qs[st.i])} だにゃ！` : CHEER[st.i]; say(ch || ''); ch ? sfx.cheer() : sfx.ok(); }
+      } else if (grad) { say('にがて クリアだにゃ！ すごいにゃ！'); sfx.cheer(); }
+      else { const ch = st.i === TOTAL-1 ? `さいごは ${qText(st.qs[st.i])} だにゃ！` : CHEER[st.i]; say(ch || ''); ch ? sfx.cheer() : sfx.ok(); }
     } else {
       st.miss++; st.typed = '';
+      st.curMiss = true; if (st.i + 1 < TOTAL) weakMiss(st.name, st.mode, q);
       const k = qText(q), wr = st.wrongs.get(k) || { n: 0, ans }; wr.n++; st.wrongs.set(k, wr);
       if (st.combo >= 2) replay($('combo'), 'reset');
       st.combo = 0;
@@ -1004,7 +1077,7 @@ main{padding-top:64px}
     const h = hist(sel);
     if (!h.length) { m.replaceChildren(Object.assign(document.createElement('span'), { textContent: `${sel}さんは はじめての ちょうせん！` })); return; }
     const best = Math.min(...h.map(e => e.ms)), lastRec = h[h.length - 1];
-    m.replaceChildren(...[`じこベスト ${fmt(best)}`, `ぜんかい ${fmt(lastRec.ms)}`, `あそんだ かず ${h.length}かい`].map(t => Object.assign(document.createElement('span'), { textContent: t })));
+    m.replaceChildren(...[`じこベスト ${fmt(best)}`, `ぜんかい ${fmt(lastRec.ms)}`, `あそんだ かず ${h.length}かい`, ...(Object.keys(weakOf(sel)).length ? [`にがて ${Object.keys(weakOf(sel)).length}もん`] : [])].map(t => Object.assign(document.createElement('span'), { textContent: t })));
   }
   function pick(n) {
     sel = n; $('name-err').textContent = ''; $('del-box').hidden = true;
@@ -1035,6 +1108,7 @@ main{padding-top:64px}
   });
   $('del-no').addEventListener('click', () => { $('del-box').hidden = true; $('del-btn').focus(); });
   $('del-yes').addEventListener('click', () => {
+    for (const m2 of MODE_ORDER) { const w = weakAll(m2); if (sel in w) { delete w[sel]; setJ(mk(WEAK_KEY, m2), w); } }
     setJ(PL_KEY, players().filter(n => n !== sel)); sel = ''; $('del-box').hidden = true;
     try { localStorage.removeItem(NAME_KEY); } catch {}
     drawWho(); $('add-btn').focus();
@@ -1061,7 +1135,7 @@ main{padding-top:64px}
   h?.snapshot?.(() => ({ sel, mode }));
   h?.ready ? h.ready(start) : start(h?.data ?? {});
 
-  window.__kuku = { eatLine, press, pick, pickMode, get mode(){ return mode; }, calc, get sel(){ return sel; }, makeQs, yomi, cat, setCat, get st(){ return st; }, get reveal(){ return reveal; }, endReveal };
+  window.__kuku = { eatLine, press, pick, pickMode, get mode(){ return mode; }, calc, get sel(){ return sel; }, makeQs, weakOf, weakMiss, weakHit, weakPicks, yomi, cat, setCat, get st(){ return st; }, get reveal(){ return reveal; }, endReveal };
 }
 </script>
 </body>
