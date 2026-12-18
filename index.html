@@ -430,7 +430,7 @@ main{padding-top:64px}
 
   // 問題づくり: 1〜9の段から99問（同じ問題がつづけて出ないように）＋さいごに10×10
   // 1〜9の段の81通りを必ず1回ずつ出し、のこり18問をランダムに足して全体をまぜる
-  // （同じ問題が続けて出ないようにまぜ直す。最後は必ず10×10）
+  // （同じ答えが続けて出ないように並べ直す。最後は必ず10×10）
   // しゅもくごとの 81とおり（ミックスは 4しゅもくから 25・25・25・24もん）
   function combos(op) {
     const r = [];
@@ -446,20 +446,27 @@ main{padding-top:64px}
       const all = combos(MODES[m].op); pool = [...all];
       while (pool.length < TOTAL-1) pool.push(all[Math.floor(Math.random()*all.length)]);
     }
-    const same = (p, q) => p[0] === q[0] && p[1] === q[1] && p[2] === q[2];
-    for (let tries = 0; tries < 200; tries++) {
-      for (let i = pool.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      if (pool.every((q, i) => i === 0 || !same(q, pool[i-1]))) break;
-    }
-    // まれにまぜ直しで足りないときは、となりと同じ問題を別の場所と入れかえる
-    for (let i = 1; i < pool.length; i++) {
-      if (!same(pool[i], pool[i-1])) continue;
-      for (let j = 0; j < pool.length; j++) {
-        const ok = k => (k === 0 || !same(pool[k], pool[k-1])) && (k === pool.length-1 || !same(pool[k], pool[k+1]));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-        if (ok(i) && ok(j) && (i === 0 || !same(pool[i], pool[i-1]))) break;
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+    // まぜたあと、となりどうしが「同じ こたえ」になっている所を、ほかの場所と入れかえてなおす
+    // （同じ問題は 同じ こたえなので、同じ問題の れんぞくも ふせげる）。さいごの 10×10 は うごかさない
+    const n = pool.length, lastAns = calc(MODES[m].last);
+    shuf(pool);
+    const ansAt = k => k === n ? lastAns : calc(pool[k]);
+    const bad = k => k >= 1 && k <= n && ansAt(k) === ansAt(k-1);   // k-1 と k が 同じ こたえ
+    for (let pass = 0; pass < 50; pass++) {
+      let clean = true;
+      for (let i = 1; i <= n; i++) {
+        if (!bad(i)) continue;
+        clean = false;
+        const mv = i === n ? n-1 : i;      // うごかすのは pool の中だけ
+        for (let t = 0; t < 300; t++) {
+          const j = Math.floor(Math.random()*n);
+          if (j === mv) continue;
+          [pool[mv], pool[j]] = [pool[j], pool[mv]];
+          if (!bad(mv) && !bad(mv+1) && !bad(j) && !bad(j+1)) break;
+          [pool[mv], pool[j]] = [pool[j], pool[mv]];
+        }
       }
+      if (clean) break;
     }
     return [...pool, MODES[m].last];
   }
@@ -707,9 +714,9 @@ main{padding-top:64px}
     reveal = { ms, place, timers, raf: 0 };
     const at = (t, f) => timers.push(setTimeout(f, reduce ? 0 : t));
     at(50, () => { sec.classList.add('s1'); sfx.slam(); });
-    at(800, () => {
-      sec.classList.add('s2'); sfx.roll(1.6);
-      const t0 = performance.now(), dur = reduce ? 1 : 1500;
+    at(1500, () => {
+      sec.classList.add('s2'); sfx.roll(4.4);
+      const t0 = performance.now(), dur = reduce ? 1 : 4300;
       const step = now => {
         const p = Math.min(1, (now - t0) / dur);
         $('r-time').textContent = fmt(ms * (1 - Math.pow(1 - p, 3)));
@@ -717,8 +724,8 @@ main{padding-top:64px}
       };
       reveal.raf = requestAnimationFrame(step);
     });
-    at(2500, () => { sec.classList.add('s3'); sfx.cut(); sfx.fanfare(place === 1); confetti(place === 1 ? 260 : 160); });
-    at(3300, () => endReveal(false));
+    at(6000, () => { sec.classList.add('s3'); sfx.cut(); sfx.fanfare(place === 1); confetti(place === 1 ? 260 : 160); });
+    at(8000, () => endReveal(false));
   }
   function endReveal(quiet) {
     if (!reveal) return;
