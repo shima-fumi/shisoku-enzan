@@ -253,6 +253,21 @@ body.wrong .ans{color:var(--bad)}
 .snd:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 main{padding-top:64px}
 .res-l,.res-r{display:contents}
+/* ----- ランキング ぜんぶ（「もっと見る」） ----- */
+.rf{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(10,5,30,.72)}
+.rf[hidden]{display:none}
+.rf-panel{width:min(640px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:clamp(12px,2.4vw,22px)}
+.rf-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rf-head h2{margin:0;font-size:calc(clamp(18px,4vw,24px) * var(--k,1))}
+.rf-close{min-height:40px;padding:2px 16px;font-size:calc(15px * var(--k,1))}
+.rf-tabs{display:flex;gap:8px;margin:10px 0}
+.rf-tabs button{flex:1;min-height:40px;font-family:var(--pop);font-size:calc(16px * var(--k,1));border:3px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-tabs button[aria-selected="true"]{background:var(--yel);color:#26145a}
+.rf-tabs button:focus-visible,.rf-close:focus-visible{outline:5px solid var(--yel);outline-offset:2px}
+.rf-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 4px 6px 2px;overscroll-behavior:contain}
+.rf-list li{padding:5px 12px}
+.rf-foot{margin-top:6px}
+.rf-foot .clear{margin-top:0}
 /* ===== パソコン：ぜんぶの がめんを スクロールなしの 一画面に（たかさに あわせて ちぢむ） ===== */
 @media(min-width:801px){
   main{padding:58px 20px 12px}
@@ -333,8 +348,6 @@ main{padding-top:64px}
   .card{padding:clamp(8px,1.6vh,16px) 12px;border-width:4px;border-radius:22px;box-shadow:5px 5px 0 var(--line)}
   .rank-open{display:block;left:12px;right:auto;z-index:8}
   .start>.card:nth-child(2){display:none}
-  #s-start.rank-on .start>.card:nth-child(2){display:block;position:fixed;z-index:7;left:12px;right:12px;top:64px;max-height:calc(100vh - 80px);overflow:auto}
-  #s-start.rank-on::before{content:"";position:fixed;inset:0;z-index:6;background:rgba(10,5,30,.55)}
   .start{gap:0}
   .sublogo,.rules{display:none}
   .logo{font-size:calc(clamp(26px,min(9.2vw,5.6vh),44px) * var(--k,1))}
@@ -509,15 +522,8 @@ main{padding-top:64px}
       <div class="card" id="rank-card">
         <h2 id="rank-h">ランキング</h2>
         <ol class="rank" id="rank-start"></ol>
-        <button class="clear" id="clear-btn" type="button">ランキングをけす</button>
-        <div class="confirm" id="clear-box" hidden>
-          <p id="clear-msg"></p>
-          <div class="row" style="margin-top:8px">
-            <button class="btn sub" id="clear-yes" type="button">けす</button>
-            <button class="btn sub" id="clear-no" type="button">やめる</button>
-          </div>
-        </div>
-        <p class="ver">ver 2026-12-19 g</p>
+        <button class="clear" id="rank-more" type="button">もっと見る</button>
+        <p class="ver">ver 2026-12-19 h</p>
       </div>
     </div>
   </section>
@@ -585,6 +591,31 @@ main{padding-top:64px}
     <p class="skip" id="skip">クリックか Enter で とばす</p>
   </section>
 </main>
+
+<div class="rf" id="rank-full" hidden>
+  <div class="card rf-panel" role="dialog" aria-modal="true" aria-labelledby="rf-title">
+    <div class="rf-head">
+      <h2 id="rf-title">ランキング</h2>
+      <button class="btn sub rf-close" id="rf-close" type="button">とじる</button>
+    </div>
+    <div class="rf-tabs" role="tablist" aria-label="ランキングの しゅるい">
+      <button type="button" role="tab" id="rf-tab-all" aria-selected="true">みんな</button>
+      <button type="button" role="tab" id="rf-tab-me" aria-selected="false">じぶん</button>
+    </div>
+    <ol class="rank rf-list" id="rf-list" role="tabpanel"></ol>
+    <div class="rf-foot" id="rf-foot">
+      <button class="clear" id="clear-btn" type="button">ランキングをけす</button>
+      <div class="confirm" id="clear-box" hidden>
+        <p id="clear-msg"></p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sub" id="clear-yes" type="button">けす</button>
+          <button class="btn sub" id="clear-no" type="button">やめる</button>
+        </div>
+      </div>
+    </div>
+    <p class="ver">ver 2026-12-19 h</p>
+  </div>
+</div>
 <div class="count" id="count" hidden><span>3</span><p class="count-hint" id="count-hint" hidden></p><button class="mini-btn" id="count-back" type="button" hidden>← もどる</button></div>
 <canvas id="confetti"></canvas>
 
@@ -690,6 +721,7 @@ main{padding-top:64px}
       const mi = r.findIndex(([e]) => e.at === meAt);
       r = mi >= lim ? [...r.slice(0, lim - 1), r[mi]] : r.slice(0, lim);
     }
+    if (el.id === 'rank-start') $('rank-more').hidden = all.length === 0;
     el.innerHTML = r.length ? r.map(([e, i]) =>
       `<li class="${e.at===meAt?'me':''}"><span class="p">${i}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
     ).join('') : '<li class="empty">まだ だれも いないにゃ。いちばんのりを めざすにゃ！</li>';
@@ -1197,7 +1229,7 @@ main{padding-top:64px}
 
   // スタートがめんの キーボード そうさ：1〜5 = しゅもく、← → = しゅもく、Enter = スタート
   document.addEventListener('keydown', e => {
-    if ($('s-start').hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;   // defaultPrevented = ボタンの ← → で もう しょりずみ
+    if ($('s-start').hidden || rankOpen() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;   // defaultPrevented = ボタンの ← → で もう しょりずみ
     const t = e.target, tag = t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // なまえの にゅうりょく中は さわらない
     const inGroup = !!t.closest?.('#modes, #who');
@@ -1282,12 +1314,51 @@ main{padding-top:64px}
   $('back').addEventListener('click', e => { e.stopPropagation(); toStart(); });
   $('clear-btn').addEventListener('click', () => { $('clear-box').hidden = false; });
   $('clear-no').addEventListener('click', () => { $('clear-box').hidden = true; });
-  // スマホ：ランキングは ボタンで ひらく
-  const setRank = on => { $('s-start').classList.toggle('rank-on', on); const b = $('rank-open'); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'とじる' : 'ランキング'; };
-  $('rank-open').addEventListener('click', () => { setRank(!$('s-start').classList.contains('rank-on')); drawRank($('rank-start')); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('s-start').classList.contains('rank-on')) { e.preventDefault(); setRank(false); } });
-  $('f-start').addEventListener('submit', () => setRank(false));
-  $('clear-yes').addEventListener('click', () => { save([]); setJ(mk(HIST_KEY, mode), {}); $('clear-box').hidden = true; drawRank($('rank-start')); drawMine(); });
+  // ランキング ぜんぶ：「みんな」と「じぶん」（上位50件まで）
+  let rfTab = 'all', rfFrom = null;
+  const dmd = at => { const d = new Date(at); return `${d.getMonth()+1}/${d.getDate()}`; };
+  function drawFull() {
+    const M = MODES[mode], ol = $('rf-list');
+    $('rf-title').textContent = `ランキング（${M.label}）`;
+    $('rf-tab-me').textContent = sel ? `じぶん（${sel}）` : 'じぶん';
+    for (const [id, t] of [['rf-tab-all', 'all'], ['rf-tab-me', 'me']]) $(id).setAttribute('aria-selected', String(rfTab === t));
+    $('rf-foot').hidden = rfTab !== 'all';
+    if (rfTab === 'all') {
+      const r = sortR(load(mode)).slice(0, 50);
+      ol.innerHTML = r.length ? r.map((e, i) =>
+        `<li class="${sel && e.name === sel ? 'me' : ''}"><span class="p">${i+1}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
+      ).join('') : '<li class="empty">まだ だれも いないにゃ。いちばんのりを めざすにゃ！</li>';
+    } else if (!sel) {
+      ol.innerHTML = '<li class="empty">ホームで なまえを えらぶと、じぶんの きろくが みられるにゃ。</li>';
+    } else {
+      const h = [...hist(sel, mode)].sort((x, y) => x.ms - y.ms || x.miss - y.miss || x.at - y.at);
+      ol.innerHTML = h.length ? h.map((e, i) =>
+        `<li class="${i === 0 ? 'me' : ''}"><span class="p">${i+1}</span><span class="n">${i === 0 ? 'じこベスト　' : ''}${dmd(e.at)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
+      ).join('') : `<li class="empty">${esc(sel)}さんの きろくは まだ ないにゃ。</li>`;
+    }
+    ol.scrollTop = 0;
+  }
+  function openRank(tab = 'all') {
+    rfTab = tab; rfFrom = document.activeElement; $('clear-box').hidden = true;
+    drawFull(); $('rank-full').hidden = false; $('s-start').inert = true; $('rf-close').focus();
+  }
+  function closeRank() {
+    if ($('rank-full').hidden) return;
+    $('rank-full').hidden = true; $('s-start').inert = false;
+    if (rfFrom && rfFrom.isConnected) rfFrom.focus();
+  }
+  const rankOpen = () => !$('rank-full').hidden;
+  $('rank-open').addEventListener('click', () => openRank('all'));
+  $('rank-more').addEventListener('click', () => openRank('all'));
+  $('rf-close').addEventListener('click', closeRank);
+  $('rank-full').addEventListener('click', e => { if (e.target === $('rank-full')) closeRank(); });
+  $('rf-tab-all').addEventListener('click', () => { rfTab = 'all'; drawFull(); });
+  $('rf-tab-me').addEventListener('click', () => { rfTab = 'me'; drawFull(); });
+  document.addEventListener('keydown', e => {
+    if (!rankOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeRank(); }
+  }, true);
+  $('clear-yes').addEventListener('click', () => { save([]); setJ(mk(HIST_KEY, mode), {}); $('clear-box').hidden = true; drawRank($('rank-start')); drawMine(); drawFull(); $('rank-more').hidden = true; });
 
   // 起動
   let last = '', lastMode = ''; try { last = localStorage.getItem(NAME_KEY) || ''; lastMode = localStorage.getItem(MODE_KEY) || ''; } catch {}
