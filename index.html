@@ -268,6 +268,10 @@ main{padding-top:64px}
 .rf-list li{padding:5px 12px}
 .rf-foot{margin-top:6px}
 .rf-foot .clear{margin-top:0}
+.rf-foot .clear+.confirm,.rf-foot .confirm+.clear{margin-top:6px}
+.rf-list li.del{grid-template-columns:2.8em minmax(0,1fr) auto auto auto}
+.rf-x{font:inherit;font-weight:900;border:3px solid var(--line);background:#fff;color:#d33;border-radius:10px;padding:0 9px;cursor:pointer;line-height:1.4}
+.rf-x:focus-visible{outline:5px solid var(--yel);outline-offset:2px}
 /* ===== パソコン：ぜんぶの がめんを スクロールなしの 一画面に（たかさに あわせて ちぢむ） ===== */
 @media(min-width:801px){
   main{padding:58px 20px 12px}
@@ -523,7 +527,7 @@ main{padding-top:64px}
         <h2 id="rank-h">ランキング</h2>
         <ol class="rank" id="rank-start"></ol>
         <button class="clear" id="rank-more" type="button">もっと見る</button>
-        <p class="ver">ver 2026-12-19 h</p>
+        <p class="ver">ver 2026-12-19 i</p>
       </div>
     </div>
   </section>
@@ -604,7 +608,15 @@ main{padding-top:64px}
     </div>
     <ol class="rank rf-list" id="rf-list" role="tabpanel"></ol>
     <div class="rf-foot" id="rf-foot">
-      <button class="clear" id="clear-btn" type="button">ランキングをけす</button>
+      <button class="clear" id="rf-del-btn" type="button">きろくを えらんで けす</button>
+      <div class="confirm" id="rf-del-box" hidden>
+        <p id="rf-del-msg"></p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sub" id="rf-del-yes" type="button">けす</button>
+          <button class="btn sub" id="rf-del-no" type="button">やめる</button>
+        </div>
+      </div>
+      <button class="clear" id="clear-btn" type="button">ランキングをぜんぶけす</button>
       <div class="confirm" id="clear-box" hidden>
         <p id="clear-msg"></p>
         <div class="row" style="margin-top:8px">
@@ -613,7 +625,7 @@ main{padding-top:64px}
         </div>
       </div>
     </div>
-    <p class="ver">ver 2026-12-19 h</p>
+    <p class="ver">ver 2026-12-19 i</p>
   </div>
 </div>
 <div class="count" id="count" hidden><span>3</span><p class="count-hint" id="count-hint" hidden></p><button class="mini-btn" id="count-back" type="button" hidden>← もどる</button></div>
@@ -1312,10 +1324,10 @@ main{padding-top:64px}
   });
   $('again').addEventListener('click', e => { e.stopPropagation(); begin(st?.name || sel || 'なまえなし', st?.mode || mode); });
   $('back').addEventListener('click', e => { e.stopPropagation(); toStart(); });
-  $('clear-btn').addEventListener('click', () => { $('clear-box').hidden = false; });
+  $('clear-btn').addEventListener('click', () => { $('rf-del-box').hidden = true; $('clear-box').hidden = false; });
   $('clear-no').addEventListener('click', () => { $('clear-box').hidden = true; });
   // ランキング ぜんぶ：「みんな」と「じぶん」（上位50件まで）
-  let rfTab = 'all', rfFrom = null;
+  let rfTab = 'all', rfFrom = null, rfDel = false, rfTarget = null;
   const dmd = at => { const d = new Date(at); return `${d.getMonth()+1}/${d.getDate()}`; };
   function drawFull() {
     const M = MODES[mode], ol = $('rf-list');
@@ -1323,10 +1335,11 @@ main{padding-top:64px}
     $('rf-tab-me').textContent = sel ? `じぶん（${sel}）` : 'じぶん';
     for (const [id, t] of [['rf-tab-all', 'all'], ['rf-tab-me', 'me']]) $(id).setAttribute('aria-selected', String(rfTab === t));
     $('rf-foot').hidden = rfTab !== 'all';
+    $('rf-del-btn').textContent = rfDel ? 'けすのを おわる' : 'きろくを えらんで けす';
     if (rfTab === 'all') {
       const r = sortR(load(mode)).slice(0, 50);
       ol.innerHTML = r.length ? r.map((e, i) =>
-        `<li class="${sel && e.name === sel ? 'me' : ''}"><span class="p">${i+1}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span></li>`
+        `<li class="${sel && e.name === sel ? 'me' : ''}${rfDel ? ' del' : ''}"><span class="p">${i+1}</span><span class="n">${esc(e.name)}</span><span>${fmt(e.ms)}</span><span class="m">ミス${e.miss}</span>${rfDel ? `<button type="button" class="rf-x" data-at="${e.at}" data-name="${esc(e.name)}" aria-label="${esc(e.name)}の ${fmt(e.ms)}を けす">✕</button>` : ''}</li>`
       ).join('') : '<li class="empty">まだ だれも いないにゃ。いちばんのりを めざすにゃ！</li>';
     } else if (!sel) {
       ol.innerHTML = '<li class="empty">ホームで なまえを えらぶと、じぶんの きろくが みられるにゃ。</li>';
@@ -1339,7 +1352,7 @@ main{padding-top:64px}
     ol.scrollTop = 0;
   }
   function openRank(tab = 'all') {
-    rfTab = tab; rfFrom = document.activeElement; $('clear-box').hidden = true;
+    rfTab = tab; rfFrom = document.activeElement; $('clear-box').hidden = true; rfDel = false; $('rf-del-box').hidden = true;
     drawFull(); $('rank-full').hidden = false; $('s-start').inert = true; $('rf-close').focus();
   }
   function closeRank() {
@@ -1352,8 +1365,29 @@ main{padding-top:64px}
   $('rank-more').addEventListener('click', () => openRank('all'));
   $('rf-close').addEventListener('click', closeRank);
   $('rank-full').addEventListener('click', e => { if (e.target === $('rank-full')) closeRank(); });
+  $('rf-del-btn').addEventListener('click', () => { rfDel = !rfDel; $('rf-del-box').hidden = true; $('clear-box').hidden = true; drawFull(); });
+  $('rf-list').addEventListener('click', e => {
+    const b = e.target.closest('.rf-x'); if (!b) return;
+    rfTarget = { at: Number(b.dataset.at), name: b.dataset.name };
+    const li = b.closest('li');
+    $('rf-del-msg').textContent = `${rfTarget.name}さんの ${li.children[2].textContent}（ミス${li.children[3].textContent.replace('ミス','')}）の きろくを けしますか？`;
+    $('clear-box').hidden = true; $('rf-del-box').hidden = false; $('rf-del-no').focus();
+  });
+  $('rf-del-no').addEventListener('click', () => { $('rf-del-box').hidden = true; rfTarget = null; });
+  $('rf-del-yes').addEventListener('click', () => {
+    if (rfTarget) {
+      const { at, name } = rfTarget;
+      const r = load(mode), i = r.findIndex(e => e.at === at && e.name === name);
+      if (i >= 0) { r.splice(i, 1); save(r); }
+      const k = mk(HIST_KEY, mode), h = getJ(k, {});
+      if (Array.isArray(h[name])) { h[name] = h[name].filter(e => e.at !== at); setJ(k, h); }
+      drawRank($('rank-start')); drawMine();
+    }
+    rfTarget = null; $('rf-del-box').hidden = true; drawFull();
+    $('rank-more').hidden = load(mode).length === 0;
+  });
   $('rf-tab-all').addEventListener('click', () => { rfTab = 'all'; drawFull(); });
-  $('rf-tab-me').addEventListener('click', () => { rfTab = 'me'; drawFull(); });
+  $('rf-tab-me').addEventListener('click', () => { rfTab = 'me'; rfDel = false; $('rf-del-box').hidden = true; drawFull(); });
   document.addEventListener('keydown', e => {
     if (!rankOpen()) return;
     if (e.key === 'Escape') { e.preventDefault(); closeRank(); }
