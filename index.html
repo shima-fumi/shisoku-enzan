@@ -404,6 +404,63 @@ main{padding-top:64px}
   .res-r>.row.res-grid{margin-top:clamp(6px,1.4vh,14px)!important;gap:8px}
   .skip{bottom:4px;right:8px;font-size:11px}
 }
+/* ===== スマホで 高さが たりないとき（おおきい もじ・ひょうじサイズ、アドレスバー ひょうじ中など） ===== */
+@media(max-width:720px) and (max-height:620px){
+  main{padding-top:42px;padding-bottom:6px}
+  .snd{top:6px;right:8px;min-height:30px;padding:1px 12px;font-size:13px;border-width:3px}
+  .rank-open{left:8px}
+  .card{padding:6px 10px}
+  .logo{font-size:clamp(22px,min(8.6vw,5vh),36px)}
+  .lead{font-size:11.5px;line-height:1.3}
+  label,.lbl{font-size:11.5px;margin-bottom:0}
+  .who.modes button{min-height:36px}.who.modes button b{font-size:14px}
+  .who button{min-height:30px;font-size:14px;padding:1px 10px}
+  .mini-btn{min-height:24px;font-size:12px}
+  .mine span{font-size:10.5px}
+  .btn{min-height:36px;font-size:17px;padding:1px 20px}
+  .btn.sub{min-height:30px;font-size:13px}
+  .hero .bubble{font-size:10px;padding:3px 5px;margin-bottom:8px}
+  .tagname{font-size:11px}
+  /* あそぶ */
+  .road{height:54px;margin-top:4px}
+  .track{height:14px;bottom:2px}
+  .mini{bottom:6px;left:calc((100% - 92px)*var(--p))}
+  .mini .w{width:56px}.mini .h{width:57px}.mini .e{width:72px}.road.eat .mini{left:calc(100% - 72px);bottom:0}
+  .bowl{width:44px}
+  .playgrid{margin-top:4px;gap:4px}
+  .stage{padding:4px 6px}
+  .yomi{font-size:clamp(15px,3.6vh,24px)}
+  .q{font-size:clamp(34px,min(12vw,9vh),70px)}
+  #s-play .buddy{grid-template-columns:minmax(0,1fr) 54px;gap:6px}
+  #s-play .buddy .cat{width:54px}
+  #s-play .bubble{font-size:10.5px;padding:3px 6px;margin-bottom:6px}
+  .keypad{gap:4px;margin-top:4px}
+  .keypad button{min-height:clamp(30px,6.2vh,58px);font-size:clamp(18px,3.4vh,28px);border-width:2px}
+  /* けっか */
+  .banner{font-size:clamp(15px,3vh,28px);padding:0 14px;border-width:2px}
+  .res-name{font-size:11.5px;margin-top:3px}
+  .time{font-size:clamp(34px,min(14vw,8vh),72px);-webkit-text-stroke:2px var(--line)}
+  .stamp{font-size:clamp(17px,min(7vw,3.8vh),30px);margin-top:2px;border-width:3px;padding:0 12px}
+  .tags{margin-top:4px;gap:4px}.tag{font-size:10.5px;padding:0 8px}
+  .res-grid{margin-top:4px}
+  .res-r>.res-grid:first-child{grid-template-columns:clamp(60px,20vw,80px) minmax(0,1fr);gap:6px}
+  .res-grid .bubble{font-size:10px;margin-bottom:8px}
+  h2{font-size:14px;margin-bottom:2px}
+  ol.rank li{padding:0 6px;font-size:11.5px}
+  ol.rank .p{width:1.7em;height:1.7em;font-size:10px}
+  .ng-list li{font-size:13px;padding:0 6px}
+  .ng-list li:nth-child(n+5){display:none}
+  .res-r>.row.res-grid{margin-top:5px!important}
+  .res-r>.row.res-grid .btn{min-height:34px;font-size:15px}
+  .res-grid{transform:translateY(3px)}
+}
+@media(max-width:340px){.who.modes button{white-space:nowrap;font-size:10px;letter-spacing:-.04em}}
+@media(max-width:720px) and (max-height:530px){
+  .card.nigate h2,.res-name{display:none}
+  .card.nigate{padding:3px 8px}
+  ol.rank{gap:1px}
+  .tags{margin-top:2px}
+}
 @media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays::before{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.bowl{transition:none}}
 </style>
 </head>
