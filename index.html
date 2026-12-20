@@ -227,6 +227,10 @@ body.wrong .ans{color:var(--bad)}
 .pill.combo.reset{animation:sh .35s}
 .cpop{position:absolute;left:50%;top:42%;z-index:3;font-family:var(--pop);font-size:calc(clamp(38px,6.5vw,70px) * var(--k,1));color:var(--yel);-webkit-text-stroke:3px var(--line);paint-order:stroke fill;text-shadow:5px 5px 0 var(--line);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
 .cpop.show{animation:cpop 1.1s ease-out forwards}
+@keyframes bump{0%{transform:scale(.85)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+#s-play .bubble.hot{background:var(--yel);color:#26145a;font-weight:900}
+#s-play .bubble.bump{animation:bump .5s ease-out}
+@media(max-width:720px){.cpop{display:none}}
 @keyframes cpop{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(-6deg)}28%{transform:translate(-50%,-50%) scale(1.05) rotate(-6deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-6deg)}}
 .card.nigate{display:block;text-align:start;color:var(--ink)}
 .nigate h2{margin:0 0 8px}
@@ -527,7 +531,7 @@ main{padding-top:64px}
         <h2 id="rank-h">ランキング</h2>
         <ol class="rank" id="rank-start"></ol>
         <button class="clear" id="rank-more" type="button">もっと見る</button>
-        <p class="ver">ver 2026-12-19 i</p>
+        <p class="ver">ver 2026-12-20 j</p>
       </div>
     </div>
   </section>
@@ -625,7 +629,7 @@ main{padding-top:64px}
         </div>
       </div>
     </div>
-    <p class="ver">ver 2026-12-19 i</p>
+    <p class="ver">ver 2026-12-20 j</p>
   </div>
 </div>
 <div class="count" id="count" hidden><span>3</span><p class="count-hint" id="count-hint" hidden></p><button class="mini-btn" id="count-back" type="button" hidden>← もどる</button></div>
@@ -946,7 +950,7 @@ main{padding-top:64px}
 
   let st = null, raf = 0, wrongTimer = 0, moodTimer = 0, reveal = null;
   const show = id => ['s-start','s-play','s-result'].forEach(s => $(s).hidden = s!==id);
-  const say = t => { $('bubble').textContent = t; };
+  const say = (t, hot) => { const b = $('bubble'); b.textContent = t; b.classList.toggle('hot', !!hot); if (hot) replay(b, 'bump'); };
 
   function begin(name, m = mode) {
     try { localStorage.setItem(NAME_KEY, name); } catch {}
@@ -1017,7 +1021,7 @@ main{padding-top:64px}
       clearTimeout(moodTimer); moodTimer = setTimeout(() => setCat('cat-play', 'normal', false), big ? 1200 : 350);
       if (big) {
         $('cpop').textContent = `${st.combo} れんぞく！`; replay($('cpop'), 'show');
-        say(`${st.combo}れんぞく だにゃ！ すごいにゃ！`); sfx.cheer();
+        say(`${st.combo}れんぞく だにゃ！ すごいにゃ！`, true); sfx.cheer();
       } else if (grad) { say('にがて クリアだにゃ！ すごいにゃ！'); sfx.cheer(); }
       else { const ch = st.i === TOTAL-1 ? `さいごは ${qText(st.qs[st.i])} だにゃ！` : CHEER[st.i]; say(ch || ''); ch ? sfx.cheer() : sfx.ok(); }
     } else {
