@@ -484,6 +484,26 @@ main{padding-top:64px}
   ol.rank{gap:1px}
   .tags{margin-top:2px}
 }
+/* ===== スマホ：あそぶ画面。しまを 左上に うつして、すうじボタンを のこりの たかさまで おおきく ===== */
+@media(max-width:720px){
+  main{padding-top:58px}
+  #s-play .buddy{position:fixed;top:5px;left:8px;right:122px;width:auto;max-width:none;height:48px;z-index:6;display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:48px;gap:13px;align-items:center;justify-self:auto;margin:0}
+  #s-play .buddy .cat{grid-column:1;grid-row:1;width:38px;align-self:center;animation:none}
+  #s-play .buddy .shima{border-width:3px;border-radius:12px;box-shadow:2px 2px 0 var(--line)}
+  #s-play .bubble{grid-column:2;grid-row:1;margin:0;font-size:calc(11px * var(--k,1));min-height:0;padding:2px 8px;border-width:3px;border-radius:14px;box-shadow:2px 2px 0 var(--line);line-height:1.25;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+  #s-play .bubble::after{bottom:auto;left:-13px;top:50%;margin:-7px 0 0;border:7px solid transparent;border-right-color:var(--line);border-left:0}
+  #s-play:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - 58px - 22px)}
+  #s-play .playgrid{margin-top:6px;flex:0 0 auto}
+  #s-play .keypad{flex:1 1 0;min-height:0;max-height:300px;width:100%;margin-top:auto;padding-top:8px;grid-template-rows:repeat(4,minmax(0,1fr));box-sizing:border-box}
+  #s-play .keypad button{min-height:0;height:100%}
+}
+@media(max-width:720px) and (max-height:620px){
+  main{padding-top:50px;padding-bottom:6px}
+  #s-play .buddy{top:4px;height:42px;grid-template-rows:42px;grid-template-columns:34px minmax(0,1fr);gap:12px}
+  #s-play .buddy .cat{width:34px}
+  #s-play .bubble{font-size:calc(10.5px * var(--k,1));padding:1px 6px}
+  #s-play:not([hidden]){height:calc(100dvh - 50px - 16px)}
+}
 @media(prefers-reduced-motion:reduce){.cpop.show{animation:none;opacity:0}.shake,.res-grid .cat{animation:none}.rays::before{animation:none}.result.s1 .banner,.result.s3 .stamp{animation:none;transform:none;opacity:1}.track i,.mini,body{transition:none}.bowl{transition:none}}
 </style>
 </head>
@@ -531,7 +551,7 @@ main{padding-top:64px}
         <h2 id="rank-h">ランキング</h2>
         <ol class="rank" id="rank-start"></ol>
         <button class="clear" id="rank-more" type="button">もっと見る</button>
-        <p class="ver">ver 2026-12-20 j</p>
+        <p class="ver">ver 2026-12-21 k</p>
       </div>
     </div>
   </section>
@@ -629,7 +649,7 @@ main{padding-top:64px}
         </div>
       </div>
     </div>
-    <p class="ver">ver 2026-12-20 j</p>
+    <p class="ver">ver 2026-12-21 k</p>
   </div>
 </div>
 <div class="count" id="count" hidden><span>3</span><p class="count-hint" id="count-hint" hidden></p><button class="mini-btn" id="count-back" type="button" hidden>← もどる</button></div>
